@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Preview & Download 2 Spreadsheet</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      padding: 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>');
+      animation: float 20s infinite linear;
+    }
+    
+    @keyframes float {
+      0% { transform: translateX(-100px) translateY(-100px); }
+      100% { transform: translateX(100px) translateY(100px); }
+    }
+    
+    h2 {
+      color: white;
+      font-size: 2.5em;
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .subtitle {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1em;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .tabs {
+      display: flex;
+      margin: 0;
+      justify-content: center;
+      background: #f8fafc;
+      padding: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .tab {
+      padding: 15px 25px;
+      background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+      color: #475569;
+      cursor: pointer;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.5s;
+    }
+    
+    .tab:hover::before {
+      left: 100%;
+    }
+    
+    .tab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .tab.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(16, 185, 129, 0.4);
+      border-color: #34d399;
+    }
+    
+    .content {
+      display: none;
+      padding: 30px;
+    }
+    
+    .content.active {
+      display: block;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .iframe-container {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+    
+    iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+      display: block;
+    }
+    
+    .download-section {
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+      border-radius: 15px;
+      margin-top: 20px;
+    }
+    
+    .download-title {
+      font-size: 1.3em;
+      color: #334155;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    
+    .download-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 30px;
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .download-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .download-btn:hover::before {
+      left: 100%;
+    }
+    
+    .download-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.4);
+    }
+    
+    .download-btn:nth-child(2) {
+      background: linear-gradient(135deg, #06b6d4, #0891b2);
+      box-shadow: 0 10px 25px rgba(6, 182, 212, 0.3);
+    }
+    
+    .download-btn:nth-child(2):hover {
+      box-shadow: 0 20px 40px rgba(6, 182, 212, 0.4);
+    }
+    
+    .icon {
+      width: 20px;
+      height: 20px;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      .header {
+        padding: 20px;
+      }
+      
+      h2 {
+        font-size: 2em;
+      }
+      
+      .tabs {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .tab {
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+      }
+      
+      .content {
+        padding: 20px;
+      }
+      
+      iframe {
+        height: 400px;
+      }
+      
+      .download-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .download-btn {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>📊 Sistem Monitoring Laporan Harian UPT TPI Dinlutkan</h2>
+      <p class="subtitle">Preview & Download Spreadsheet Raman Produksi dan Harga Ikan</p>
+    </div>
+    
+    <!-- Tab Menu -->
+    <div class="tabs">
+      <div class="tab active" onclick="openTab('sheet1')">
+        📈 Laporan Raman, Prod, Ret dan Ked. Kapal Harian
+      </div>
+      <div class="tab" onclick="openTab('sheet2')">
+        💰 Laporan Harga dan Produksi Ikan
+      </div>
+    </div>
+    
+    <!-- Tab 1 Content -->
+    <div id="sheet1" class="content active">
+      <div class="iframe-container">
+        <iframe src="https://docs.google.com/spreadsheets/d/e/2PACX-1vS9i81_iBOCtxUU6e6ykyvRK8VQm5FKvOIyjcoXms13o30v3gkhE7PLO4gxFtJgtogVxfpXCXX5tQMb/pubhtml?gid=1679372152&single=true"></iframe>
+      </div>
+      
+      <div class="download-section">
+        <div class="download-title">📥 Download Laporan</div>
+        <div class="download-buttons">
+          <a class="download-btn" href="https://docs.google.com/spreadsheets/d/1O6iBpM71dP7ShdekPHyVrEPmJ6Y9HmbIT5GN1LgFw5I/export?format=xlsx" target="_blank">
+            <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M3 17a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"/>
+            </svg>
+            Download Excel (.xlsx)
+          </a>
+          <a class="download-btn" href="https://docs.google.com/spreadsheets/d/1O6iBpM71dP7ShdekPHyVrEPmJ6Y9HmbIT5GN1LgFw5I/export?format=csv" target="_blank">
+            <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M3 17a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"/>
+            </svg>
+            Download CSV
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tab 2 Content -->
+    <div id="sheet2" class="content">
+      <div class="iframe-container">
+        <iframe src="https://docs.google.com/spreadsheets/d/e/2PACX-1vRKeWaMceF9VJNhtFBceNJFMtbwSOPh2Pij14KrLNG9QEqAZfJZt4uhOyyGmKGW5OWh5xk9dyitODY2/pubhtml?gid=1835238539&single=true"></iframe>
+      </div>
+      
+      <div class="download-section">
+        <div class="download-title">📥 Download Laporan</div>
+        <div class="download-buttons">
+          <a class="download-btn" href="https://docs.google.com/spreadsheets/d/1m8XYHPEg4Gbe2C06RDBWSsaJFM_ekThnfH_XV89wLoI/export?format=xlsx" target="_blank">
+            <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M3 17a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"/>
+            </svg>
+            Download Excel (.xlsx)
+          </a>
+          <a class="download-btn" href="https://docs.google.com/spreadsheets/d/1m8XYHPEg4Gbe2C06RDBWSsaJFM_ekThnfH_XV89wLoI/export?format=csv" target="_blank">
+            <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M3 17a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"/>
+            </svg>
+            Download CSV
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    function openTab(tabId) {
+      // sembunyikan semua konten
+      document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      // tampilkan tab yang dipilih
+      document.getElementById(tabId).classList.add('active');
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>
